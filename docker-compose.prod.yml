@@ -1,0 +1,49 @@
+# Production (the VPS, actpact.ir). Standalone: it does NOT extend docker-compose.yml,
+# which is the dev setup (debugpy, --reload, source bind mount, public 5432).
+# Selected by COMPOSE_FILE=docker-compose.prod.yml in /srv/dockerizedpy/.env on the server.
+# Persistent state lives in ./data: postgres/ (the database) and media/ (uploads).
+
+name: actpact
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: "3"
+
+services:
+  db:
+    image: postgres:17-alpine   # uid 70; the Debian image uses 999 = the host's caddy user
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:?set POSTGRES_DB in .env}
+    volumes:
+      - ./data/postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    mem_limit: 384m
+    logging: *logging
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file: .env
+    environment:
+      ENVIRONMENT: production
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      SECRET_KEY: ${SECRET_KEY:?set SECRET_KEY in .env}
+    volumes:
+      - ./data/media:/app/data/media
+    # Only Caddy is public; Docker-published ports bypass ufw, so bind to localhost.
+    ports:
+      - "127.0.0.1:8010:8000"
+    mem_limit: 384m
+    logging: *logging
