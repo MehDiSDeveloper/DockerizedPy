@@ -119,6 +119,7 @@ Test files are named after what they pin; read the relevant one before changing 
 
 - **actpact.ir runs on the shared VPS since 2026-10-08** (moved off Liara: its app there was down with a 502). Server-wide details: `G:\Repos\devops\RUNBOOK.md`.
   Folder `/srv/dockerizedpy`, compose project `actpact`, app on `127.0.0.1:8010`, Caddy in front. `liara.json` is left over from Liara and unused.
+  Live on **https://actpact.ir** since 2026-10-11 (Arvan A records → 91.207.18.218, cloud off; Caddy gets the Let's Encrypt cert).
 - **`docker-compose.prod.yml` is standalone**, not an overlay: `docker-compose.yml` is the dev setup (debugpy, `--reload`, source mount, public 5432).
   The server `.env` has `COMPOSE_FILE=docker-compose.prod.yml`, so a plain `docker compose ...` in `/srv/dockerizedpy` uses it. It sets `ENVIRONMENT=production` and builds `DATABASE_URL` from `POSTGRES_*`.
 - Postgres is `postgres:17-alpine` in the same compose (data in `data/postgres`, uid 70; the Debian image's uid 999 is the host's `caddy` user). Uploads in `data/media`.
