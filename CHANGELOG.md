@@ -42,6 +42,7 @@ which function moved. Group them under **Added** / **Changed** / **Fixed** /
 
 ### Changed
 
+- در «تنظیمات ← دربارهٔ اپ» حالا نوشته شده «ساخته شده توسط GeekWare.ir»، با پیوند به سایت گیک‌ویر.
 - **actpact.ir از لیارا به سرور خودمان منتقل شد** (حالت production، با پایگاه‌دادهٔ تازه و
   پشتیبان‌گیری شبانه).
 
