@@ -1,0 +1,39 @@
+# The promo demo: its own Postgres and its own app container, nothing shared
+# with the dev stack (../docker-compose.yml) or production. Data lives only
+# in the named volumes below, so `down.sh` removes all of it.
+#   bash demo/up.sh     -> http://127.0.0.1:8020
+#   bash demo/down.sh
+name: actpact-demo
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: demo
+      POSTGRES_PASSWORD: demo
+      POSTGRES_DB: actpact_demo
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U demo -d actpact_demo"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  app:
+    build: ..
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+asyncpg://demo:demo@db:5432/actpact_demo
+      ENVIRONMENT: development
+      SECRET_KEY: demo-only-not-a-secret
+      LOG_LEVEL: WARNING
+    volumes:
+      - media:/app/data/media
+    ports:
+      - "127.0.0.1:8020:8000"
+
+volumes:
+  pgdata:
+  media:

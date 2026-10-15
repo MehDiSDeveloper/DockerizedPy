@@ -36,6 +36,14 @@ python -m app.scripts.bump_version patch            # cut a release (patch|minor
 .venv\Scripts\python -m pytest tests\ -q          # throwaway SQLite file; set TEST_DATABASE_URL to run on Postgres
 ```
 
+**Promo demo** (for the Reels/Story recordings in `G:\Repos\promo\actpact\`): a separate stack in `demo/` -- its own Postgres and app container on `http://127.0.0.1:8020`, data only in Docker volumes, nothing shared with the dev db or production. `app/scripts/seed_demo.py` fills it (10 members with Persian names, ~22 challenges with months of check-ins, groups, a subgroup, roadmaps, a pact, comments, likes, notifications; the demo login is in that file). It reuses `generate_test_user.build()` for the histories and drives the JSON API in-process for everything social, so notifications are real. It refuses a non-empty database.
+
+```bash
+bash demo/up.sh            # create/start the demo and seed it if empty
+bash demo/up.sh --fresh    # wipe the demo data and seed again (do this before re-recording)
+bash demo/down.sh          # remove the demo completely: containers, image, volumes
+```
+
 Dependency gotchas:
 
 - **`requirements.txt` is UTF-16 encoded.** Writing it with a plain-text tool corrupts it — use `pip freeze > requirements.txt` and verify the BOM after editing.
