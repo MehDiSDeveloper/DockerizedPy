@@ -276,7 +276,7 @@ async def social(app, ids: dict[str, int]) -> dict[str, int]:
 
     # -- my company, with a subgroup and two people waiting at the door
     company = await me.call("post", "/groups/", {
-        "name": "استودیو نرم‌افزاری آوا", "kind": "company", "emblem": "glyphs-eden",
+        "name": "استودیو نرم‌افزاری آوا", "kind": "company", "emblem": "bottts-neutral-dalia",
         "description": "تیم ۹ نفرهٔ ما؛ اینجا عادت‌های سالم محل کار را با هم می‌سازیم.",
     })
     for i in (0, 2, 3, 5, 6):
