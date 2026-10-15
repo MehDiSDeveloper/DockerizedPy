@@ -1039,23 +1039,35 @@ async def purge(session: AsyncSession) -> tuple[int, int]:
     return len(user_ids), len(challenge_ids)
 
 
-async def build(session: AsyncSession, now: datetime) -> list[tuple[dict, Challenge]]:
+async def build(
+    session: AsyncSession,
+    now: datetime,
+    *,
+    specs=build_specs,
+    me_account: tuple[str, str, str | None] = (TEST_NAME, TEST_EMAIL, "glyphs-dana"),
+    peers_accounts: list[tuple[str, str, str | None]] = PEERS,
+    password: str = TEST_PASSWORD,
+    goal_fill: dict[str, float] | None = None,
+) -> list[tuple[dict, Challenge]]:
+    """Write the accounts, challenges and histories. The keyword arguments let
+    `seed_demo` reuse the whole engine with its own cast and challenges."""
     today = local_today(TZ_TEHRAN, now)
+    goal_fill = GOAL_FILL if goal_fill is None else goal_fill
 
     me = User(
-        name=TEST_NAME,
-        email=TEST_EMAIL,
-        password_hash=hash_password(TEST_PASSWORD),
-        avatar="glyphs-dana",
+        name=me_account[0],
+        email=me_account[1],
+        password_hash=hash_password(password),
+        avatar=me_account[2],
         created_at=now - timedelta(days=120),
     )
     session.add(me)
     peers = []
-    for name, email, avatar in PEERS:
+    for name, email, avatar in peers_accounts:
         peer = User(
             name=name,
             email=email,
-            password_hash=hash_password(TEST_PASSWORD),
+            password_hash=hash_password(password),
             avatar=avatar,
             created_at=now - timedelta(days=110),
         )
@@ -1064,7 +1076,7 @@ async def build(session: AsyncSession, now: datetime) -> list[tuple[dict, Challe
     await session.flush()
 
     built: list[tuple[dict, Challenge]] = []
-    for spec in build_specs(now, today):
+    for spec in specs(now, today):
         cadence: CadenceUnion = spec["cadence"]
         owner = me if spec["owner"] == "me" else peers[spec["owner"]]
         goal_amount, goal_unit = spec["goal"] or (None, None)
@@ -1158,7 +1170,7 @@ async def build(session: AsyncSession, now: datetime) -> list[tuple[dict, Challe
                 if totals["last"] is None or row.occurred_at_utc > totals["last"]:
                     totals["last"] = row.occurred_at_utc
 
-        fill = GOAL_FILL.get(spec["key"])
+        fill = goal_fill.get(spec["key"])
         if fill and totals["amount"] > 0:
             challenge.goal_amount = Decimal(round(float(totals["amount"]) / fill))
 
