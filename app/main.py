@@ -30,6 +30,7 @@ from app.routers import (
     reaction,
     referee,
     roadmap,
+    seo,
     today,
     user,
     verification,
@@ -204,6 +205,8 @@ app.include_router(media.router)
 # cannot serve: one needs a media type Python does not know, the other needs
 # the origin's root for its scope.
 app.include_router(pwa.router)
+# robots.txt and sitemap.xml: only what a signed-out visitor can open.
+app.include_router(seo.router)
 # The three routes a device uses to ask to be woken. No page of its own -- the
 # notification settings screen drives them.
 app.include_router(push.router)

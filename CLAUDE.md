@@ -135,6 +135,7 @@ Test files are named after what they pin; read the relevant one before changing 
 - The server `.env` was made by `devops/make-env.sh dockerizedpy` (fresh `SECRET_KEY`, DB password, `SEED_ADMIN_PASSWORD`; admin email copied from the local `.env`). VAPID keys were generated on the server: never rotate them. Change a key with `devops/env-set.sh dockerizedpy`.
 - **SMS sign-in does not work yet**: `KAVENEGAR_API_KEY` is set but `KAVENEGAR_OTP_TEMPLATE` (or `KAVENEGAR_SENDER`) is empty, which is a hard error outside development. Email + password login works.
 - Started with a **fresh database** (the Liara data was not moved). To import a Liara dump: `pg_restore` it into the `db` container while the app is stopped (see RUNBOOK).
+- **`/sitemap.xml` + `/robots.txt`** (`app/routers/seo.py`) are submitted to Google Search Console. The sitemap lists only what a signed-out visitor can open: the challenge list, `/views/auth/`, and non-draft challenges passing `listing_visibility_filter(None)` (`tests/test_seo.py`). Absolute URLs come from the request, so they need uvicorn's `--proxy-headers`.
 - Nightly server backup runs `deploy/backup-db.sh` (pg_dump into `data/backups/`) before archiving `data/` (without `data/postgres`).
 
 ## Architecture
