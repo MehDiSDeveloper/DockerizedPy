@@ -1055,12 +1055,19 @@ reviewer reads that list, and the file picker the avatar and challenge
 uploaders use needs no camera permission of its own because the system chooser
 asks for its own.
 
-**Before publishing**, `docs/ANDROID.md` carries the checklist. Two items on
-it are irreversible: `appId` is `run.liara.challenges` today and must become
-the real one (`ir.chalesh.app`) *before* the first Bazaar upload, since a
-published package id can never change; and `serverUrl` must move to the custom
-domain, because the address inside a published APK can only be changed by an
-update everybody has to install.
+**Publishing on Cafe Bazaar** is in `docs/ANDROID.md` («انتشار در کافه‌بازار»)
+and the store listing texts in `docs/BAZAAR.md`. Release builds are signed by a
+key kept **outside the repo** (`C:\Users\Mahdi\Keys\actpact\`, named by the
+gitignored `mobile/android/keystore.properties`); losing it means the app can
+never be updated. Fixed for good once published: `appId` `ir.actpact.app`,
+`serverUrl` `https://actpact.ir`, and that key.
+
+**The privacy policy is `/views/settings/privacy`** (`settings/privacy.html`),
+readable signed out and linked from the sign-in page, because Bazaar requires
+it inside the app at the first step of signing up; the listing links to it too.
+It states what the code actually collects and shares, so a change that collects
+something new (a new third party, a new personal field) updates it in the same
+commit.
 
 
 ### Logging
