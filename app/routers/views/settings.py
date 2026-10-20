@@ -2,7 +2,7 @@
 from fastapi import APIRouter, Depends, Request
 from fastapi.templating import Jinja2Templates
 
-from app.auth import get_page_user
+from app.auth import get_optional_user_id, get_page_user
 from app.config import BASE_DIR
 from app.date_filters import register_date_filters
 from app.explainers import register_explainer_filters
@@ -67,6 +67,30 @@ async def settings_page(
             # an installed PWA or the APK, the only way to tell a stale
             # cached shell from the release that was actually deployed.
             "app_version": __version__,
+        },
+    )
+
+
+@router.get("/privacy")
+async def privacy_page(
+    request: Request,
+    viewer_id: int | None = Depends(get_optional_user_id),
+):
+    """The privacy policy, readable signed out.
+
+    Cafe Bazaar requires it *inside* the app and in front of somebody at the
+    first step of signing up, so the sign-in page links here -- which is why
+    this one route takes ``get_optional_user_id`` rather than the page
+    dependency the rest of this router uses. Its address is also the one the
+    Bazaar listing points at.
+    """
+    return templates.TemplateResponse(
+        "settings/privacy.html",
+        {
+            "title": "حریم خصوصی",
+            "request": request,
+            "current_user_id": viewer_id,
+            "active_nav": "profile",
         },
     )
 

@@ -57,7 +57,8 @@ async def sitemap(request: Request, db: AsyncSession = Depends(get_db)) -> Respo
     )
 
     entries = [f"<url><loc>{origin}/views/challenges/</loc></url>",
-               f"<url><loc>{origin}/views/auth/</loc></url>"]
+               f"<url><loc>{origin}/views/auth/</loc></url>",
+               f"<url><loc>{origin}/views/settings/privacy</loc></url>"]
     for cid, updated_at, created_at in rows:
         stamp = updated_at or created_at
         lastmod = f"<lastmod>{stamp.date().isoformat()}</lastmod>" if stamp else ""

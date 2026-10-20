@@ -1,0 +1,117 @@
+{% extends "layout.html" %}
+
+{#- The privacy policy. Readable signed out (the sign-in page links here, which
+    is where Cafe Bazaar requires it to be seen), and the address the Bazaar
+    listing points at. It states only what the code actually does: when a
+    feature starts collecting something new, this page changes in the same
+    commit. -#}
+
+{% block topbar_leading %}
+<a href="{{ '/views/settings/' if current_user_id else '/views/auth/' }}" class="back-btn" data-back
+  aria-label="بازگشت"><span data-icon="chevronRight"></span></a>
+{% endblock %}
+
+{% block breadcrumb %}
+<nav class="crumbs" aria-label="مسیر پیمایش" data-crumb-trail data-crumb-label="حریم خصوصی">
+  <span class="crumb current" aria-current="page">حریم خصوصی</span>
+</nav>
+{% endblock %}
+
+{% block topbar_action %}{% endblock %}
+
+{% block content %}
+<div class="settings-page privacy-page">
+
+  <section class="setting-group">
+    <h2>به‌طور خلاصه</h2>
+    <div class="setting-row glass privacy-text">
+      <p>اکت‌پکت (actpact) را GeekWare ساخته و اداره می‌کند. این اپ رایگان است،
+        تبلیغ ندارد و اطلاعات شما را به هیچ‌کس نمی‌فروشد. فقط چیزهایی را نگه
+        می‌داریم که برای کار کردن خود اپ لازم است.</p>
+    </div>
+  </section>
+
+  <section class="setting-group">
+    <h2>چه اطلاعاتی نگه می‌داریم و چرا</h2>
+    <div class="setting-row glass privacy-text">
+      <ul>
+        <li><b>شماره موبایل</b> — برای ورود با کد پیامکی. حساب شما با همین شماره
+          شناخته می‌شود و به کسی نشان داده نمی‌شود.</li>
+        <li><b>ایمیل و رمز عبور</b> — فقط اگر با ایمیل حساب ساخته باشید. رمز عبور
+          هرگز خودش ذخیره نمی‌شود، فقط شکل رمزنگاری‌شدهٔ یک‌طرفه‌اش.</li>
+        <li><b>نام و تصویر پروفایل</b> — نامی که خودتان انتخاب می‌کنید و تصویری که
+          اختیاری است. اطلاعات تماس دیگر (تلفن، شهر، نشانی) هم فقط اگر خودتان
+          وارد کنید.</li>
+        <li><b>فعالیت شما در اپ</b> — چالش‌ها، گزارش‌های انجام کار (با یادداشت،
+          مقدار یا عکسی که ضمیمه می‌کنید)، گروه‌ها، مسیرها، نظرها و پسندها.
+          این‌ها خودِ محتوای اپ هستند.</li>
+        <li><b>عکس‌ها</b> — هر عکسی که بارگذاری می‌کنید پیش از ذخیره دوباره
+          ساخته می‌شود و اطلاعات پنهانش (مثل محل عکاسی) پاک می‌شود.</li>
+        <li><b>گزارش‌های فنی سرور</b> — نشانی IP، زمان و صفحهٔ درخواست‌شده، برای
+          امنیت و رفع خطا.</li>
+      </ul>
+      <p>اپ به مخاطبین، موقعیت مکانی، دوربین یا میکروفون گوشی شما دسترسی ندارد.
+        تنها مجوزی که از گوشی می‌گیرد اینترنت است. انتخاب عکس از طریق خود
+        گوشی و فقط با اقدام شما انجام می‌شود.</p>
+    </div>
+  </section>
+
+  <section class="setting-group">
+    <h2>چه کسی چه چیزی را می‌بیند</h2>
+    <div class="setting-row glass privacy-text">
+      <ul>
+        <li>صفحهٔ پروفایل شما فقط برای خودتان باز است.</li>
+        <li>در چالش، گروه یا مسیری که عضوش هستید، بقیهٔ اعضا نام، تصویر و پیشرفت
+          شما را می‌بینند. در چالش‌هایی که اجازه می‌دهند می‌توانید ناشناس شرکت
+          کنید؛ آن‌وقت نام و تصویرتان به دیگران نشان داده نمی‌شود.</li>
+        <li>اگر کسی را داور تعهدتان کنید، او گزارش‌ها و عکس‌های همان تعهد را
+          می‌بیند.</li>
+        <li>مدیران اپ برای پشتیبانی و رسیدگی به تخلف می‌توانند حساب‌ها را
+          ببینند.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="setting-group">
+    <h2>با چه کسی به اشتراک گذاشته می‌شود</h2>
+    <div class="setting-row glass privacy-text">
+      <ul>
+        <li><b>کاوه‌نگار</b> — سرویس پیامک؛ فقط شمارهٔ موبایل و کد ورود را
+          دریافت می‌کند تا پیامک را بفرستد.</li>
+        <li><b>سرویس اعلان مرورگر</b> — اگر در نسخهٔ وب اعلان روی دستگاه را روشن
+          کنید، اعلان‌ها رمزنگاری‌شده از طریق سرویس اعلان همان مرورگر به گوشی
+          می‌رسند.</li>
+      </ul>
+      <p>غیر از این دو، هیچ اطلاعاتی به شخص یا شرکت دیگری داده نمی‌شود، مگر به
+        حکم قانون. اپ هیچ ابزار تبلیغاتی یا آماری شخص ثالث ندارد.</p>
+    </div>
+  </section>
+
+  <section class="setting-group">
+    <h2>نگه‌داری و امنیت</h2>
+    <div class="setting-row glass privacy-text">
+      <p>اطلاعات روی سرور اختصاصی اکت‌پکت نگه‌داری می‌شود و همهٔ ارتباط‌ها با
+        HTTPS رمزنگاری شده‌اند. ورود شما با یک کوکی امضاشده نگه داشته می‌شود
+        که هفت روز اعتبار دارد. چند انتخاب ساده (مثل تم روشن یا تاریک) فقط روی
+        خود گوشی شما ذخیره می‌شود. از اطلاعات نسخهٔ پشتیبان شبانه گرفته می‌شود.</p>
+    </div>
+  </section>
+
+  <section class="setting-group">
+    <h2>حذف اطلاعات و تماس با ما</h2>
+    <div class="setting-row glass privacy-text">
+      <p>اطلاعات حساب را هر وقت بخواهید از پروفایل خودتان ویرایش کنید. برای حذف
+        کامل حساب و اطلاعاتتان، یا هر پرسشی دربارهٔ این متن، به
+        <a href="mailto:info@geekware.ir" dir="ltr">info@geekware.ir</a>
+        ایمیل بزنید؛ درخواست حذف حداکثر ظرف ۳۰ روز انجام می‌شود.</p>
+      <p>اگر این متن تغییر کند، نسخهٔ تازه همین‌جا منتشر می‌شود.
+        آخرین به‌روزرسانی: ۲۸ مهر ۱۴۰۵.</p>
+    </div>
+  </section>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', path='/js/app.js') }}"></script>
+{% endblock %}

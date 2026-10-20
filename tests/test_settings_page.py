@@ -68,3 +68,17 @@ async def test_settings_page_links_back_to_the_profile(
     user = await sign_in(client, db)
     body = (await client.get("/views/settings/")).text
     assert f'href="/views/users/{user.id}"' in body
+
+
+async def test_privacy_policy_is_readable_signed_out_and_linked_from_sign_in(
+    client: AsyncClient,
+):
+    """Cafe Bazaar requires the policy inside the app, in front of somebody at
+    the first step of signing up -- so it must open without a session, and
+    the sign-in page must link to it."""
+    page = await client.get("/views/settings/privacy", follow_redirects=False)
+    assert page.status_code == 200
+    assert "حریم خصوصی" in page.text
+
+    auth = await client.get("/views/auth/")
+    assert 'href="/views/settings/privacy"' in auth.text
