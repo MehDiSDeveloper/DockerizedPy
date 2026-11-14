@@ -35,6 +35,8 @@ bash demo/up.sh --fresh    # wipe the demo data and seed again (do this before r
 bash demo/down.sh          # remove the demo completely: containers, image, volumes
 ```
 
+**Public demo:** the same seed runs at `https://actpact-demo.geekware.ir` (server app `actpact-demo`, own Postgres, noindex) so people can try the app with data; same login as above. Deploy it with `devops/safe-deploy.ps1 actpact-demo`; to re-seed, on the server in `/srv/actpact-demo`: `docker compose down`, `sudo rm -rf data/postgres data/media`, deploy again, then `docker compose exec -T app python -m app.scripts.seed_demo`. The seed's in-process client uses `https://demo` because production cookies are `Secure`. Details: `devops/RUNBOOK.md` Apps table.
+
 Dependency gotchas:
 
 - **`requirements.txt` is UTF-16 encoded.** Writing it with a plain-text tool corrupts it — use `pip freeze > requirements.txt` and verify the BOM after editing.

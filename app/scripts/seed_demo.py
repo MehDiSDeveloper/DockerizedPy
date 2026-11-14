@@ -247,7 +247,7 @@ class Member:
 
     def __init__(self, app, email: str):
         self.email = email
-        self.client = AsyncClient(transport=ASGITransport(app=app), base_url="http://demo")
+        self.client = AsyncClient(transport=ASGITransport(app=app), base_url="https://demo")
 
     async def login(self):
         await self.call("post", "/auth/login", {"email": self.email, "password": DEMO_PASSWORD})
@@ -518,7 +518,7 @@ async def main():
         await session.commit()
 
     # Open each roadmap once as its walkers: the page is what recomputes progress.
-    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://demo") as c:
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="https://demo") as c:
         for email in [DEMO_EMAIL] + [PEERS[i][1] for i in (0, 5, 6)]:
             c.cookies.clear()
             await c.post("/auth/login", json={"email": email, "password": DEMO_PASSWORD})
