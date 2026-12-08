@@ -16,3 +16,4 @@ data/
 # image, and node_modules/ plus the Gradle output would be the largest thing
 # in a `COPY . .` that has no use for any of it.
 mobile/
+OWNER-*

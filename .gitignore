@@ -29,3 +29,6 @@ mobile/android/app/src/main/assets/capacitor*
 *.aab
 *.jks
 *.keystore
+
+# owner emergency guide and secrets: local only, never commit
+/OWNER-*
