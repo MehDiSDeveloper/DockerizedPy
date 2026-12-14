@@ -19,6 +19,13 @@ rule, with the derivation happening one system over.
 approved template yet (set ``KAVENEGAR_SENDER`` and leave
 ``KAVENEGAR_OTP_TEMPLATE`` empty). It is the lesser path on purpose.
 
+**Bale first** (``G:/Repos/_rules/bale-gateway.md``): with
+``BALE_SAFIR_API_KEY`` + ``BALE_SAFIR_BOT_ID`` set, the code goes through
+geekware's Safir bot (the shared gateway) as a short message with a «کپی کد»
+button; actpact has no bot of its own, so the code itself is in that message.
+Any Safir failure (17 = no Bale account, 20 = no credit, transport) falls
+through to Kavenegar below.
+
 **Development without a working gateway does not fail.** Configuring an SMS
 provider to run the app locally would be a barrier for something every other
 part of the stack runs offline, so in a development environment an
@@ -29,6 +36,7 @@ worse than one that is plainly down.
 """
 
 import logging
+import uuid
 
 import httpx
 
@@ -38,6 +46,8 @@ from app.phone import national_mobile
 logger = logging.getLogger("app.sms")
 
 KAVENEGAR_BASE = "https://api.kavenegar.com/v1"
+SAFIR_URL = "https://safir.bale.ai/api/v3/send_message"
+RLM = "\u200f"
 
 # Kavenegar answers 200 OK at the HTTP layer for most failures and carries the
 # real outcome in `return.status`. Only the codes worth naming differently to
@@ -85,6 +95,13 @@ async def send_otp(mobile: str, code: str) -> None:
     use for, and inventing a "delivery status" it never polls would be a
     field that is always wrong.
     """
+    if settings.bale_safir_api_key and settings.bale_safir_bot_id:
+        try:
+            await _send_safir(mobile, code)
+            return
+        except SmsError as failure:
+            logger.warning("safir code failed, trying SMS: %s", failure.detail)
+
     receptor = national_mobile(mobile)
 
     # A key on its own cannot send anything -- the route is chosen by which of
@@ -172,3 +189,43 @@ def _raise_for_provider_status(response: httpx.Response) -> None:
         hint or "ارسال پیامک ممکن نشد. لطفاً دوباره تلاش کن.",
         detail=f"kavenegar status {status}: {message}",
     )
+
+
+def safir_message(code: str) -> dict:
+    """The gateway's sign-in message: app name first, the code, «کپی کد»."""
+    lines = ["ورود به actpact", f"کد ورود شما: {code}", "این کد را به کسی ندهید."]
+    return {
+        "text": "\n".join(RLM + line for line in lines),
+        "reply_markup": {
+            "inline_keyboard": [[{"text": "کپی کد", "copy_text": {"text": code}}]]
+        },
+    }
+
+
+async def _send_safir(mobile: str, code: str) -> None:
+    """One message through Bale Safir, or `SmsError` (per-number errors come
+    back in ``error_data`` with HTTP 200)."""
+    body = {
+        "request_id": str(uuid.uuid4()),
+        "bot_id": int(settings.bale_safir_bot_id),
+        "phone_number": mobile.lstrip("+"),
+        "message_data": {"message": safir_message(code)},
+    }
+    try:
+        async with httpx.AsyncClient(timeout=_TIMEOUT) as client:
+            response = await client.post(
+                SAFIR_URL,
+                json=body,
+                headers={"api-access-key": settings.bale_safir_api_key},
+            )
+        payload = response.json()
+    except (httpx.HTTPError, ValueError) as exc:
+        raise SmsError("ارسال کد ممکن نشد.", detail=f"safir: {exc!r}") from exc
+    errors = payload.get("error_data") or []
+    if errors:
+        raise SmsError(
+            "ارسال کد ممکن نشد.",
+            detail=f"safir {errors[0].get('code')}: {errors[0].get('description', '')}",
+        )
+    if response.status_code != 200 or not payload.get("message_id"):
+        raise SmsError("ارسال کد ممکن نشد.", detail=f"safir: http {response.status_code}")

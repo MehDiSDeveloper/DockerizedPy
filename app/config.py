@@ -86,6 +86,11 @@ class Settings(BaseSettings):
     kavenegar_otp_template: str = ""
     kavenegar_sender: str = ""
     otp_sms_text: str = "کد ورود به چالش: {code}"
+    # Bale gateway (G:/Repos/_rules/bale-gateway.md): geekware's Safir bot sends
+    # the code first (with a «کپی کد» button); Kavenegar above is the fallback.
+    # Both empty = no Safir. Copied from the server's shared keys, never typed.
+    bale_safir_api_key: str = ""
+    bale_safir_bot_id: str = ""
 
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8")
 
