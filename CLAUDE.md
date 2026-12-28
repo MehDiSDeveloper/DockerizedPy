@@ -1,5 +1,7 @@
 # CLAUDE.md
 
+> **Silent («مسکوت») since 2026-12-28 (owner).** Nothing of this project runs. Work here only when the owner asks for this project by name; no reminders, deploys, services or scheduled tasks. Rule: `G:ReposCLAUDE.md` → "Silent projects".
+
 Guidance for Claude Code (claude.ai/code) working in this repository.
 
 ## Project overview
