@@ -35,7 +35,7 @@ bash demo/up.sh --fresh    # wipe the demo data and seed again (do this before r
 bash demo/down.sh          # remove the demo completely: containers, image, volumes
 ```
 
-**Public demo:** the same seed runs at `https://actpact-demo.geekware.ir` (server app `actpact-demo`, own Postgres, noindex) so people can try the app with data; same login as above. Deploy it with `devops/safe-deploy.ps1 actpact-demo`; to re-seed, on the server in `/srv/actpact-demo`: `docker compose down`, `sudo rm -rf data/postgres data/media`, deploy again, then `docker compose exec -T app python -m app.scripts.seed_demo`. The seed's in-process client uses `https://demo` because production cookies are `Secure`. Details: `devops/RUNBOOK.md` Apps table.
+**Public demo (paused since 2026-12-28):** the same seed ran at `https://actpact-demo.geekware.ir` (server app `actpact-demo`, own Postgres, noindex) so people can try the app with data; same login as above. Deploy it with `devops/safe-deploy.ps1 actpact-demo`; to re-seed, on the server in `/srv/actpact-demo`: `docker compose down`, `sudo rm -rf data/postgres data/media`, deploy again, then `docker compose exec -T app python -m app.scripts.seed_demo`. The seed's in-process client uses `https://demo` because production cookies are `Secure`. Details: `devops/RUNBOOK.md` Apps table.
 
 Dependency gotchas:
 
@@ -119,7 +119,7 @@ Test files are named after what they pin; read the relevant one before changing 
 ## Production: where and how this app is live
 
 - **Now off:** the `actpact.ir` app container is stopped on purpose since 2026-11-29 (owner's choice, `restart=no`;
-  RUNBOOK row marked `(off)`). A deploy starts it, so no deploy (and no restart) until the owner asks. The demo `actpact-demo.geekware.ir` stays live.
+  RUNBOOK row marked `(off)`). A deploy starts it, so no deploy (and no restart) until the owner asks. Its database and the demo `actpact-demo.geekware.ir` are stopped too since 2026-12-28 (`devops/RUNBOOK.md` "Paused apps").
 - **actpact.ir runs on the shared VPS since 2026-10-08** (moved off Liara: its app there was down with a 502). Server-wide details: `G:\Repos\devops\RUNBOOK.md`.
   Folder `/srv/dockerizedpy`, compose project `actpact`, app on `127.0.0.1:8010`, Caddy in front. `liara.json` is left over from Liara and unused.
   Live on **https://actpact.ir** since 2026-10-11 (Arvan A records → 91.207.18.218, cloud off; Caddy gets the Let's Encrypt cert).
